@@ -3,18 +3,18 @@
 **Title:** FEATURE-STATISTICS AUGMENTATION AND SPATIAL SELF-CHALLENGING FOR ONE-CLASS AUDIO-VISUAL DEEPFAKE DETECTION  
 **Authors:** Qiwu Wen, Jahangir Alam (Luqia Technologies)
 
-This file provides clear definitions of our configurations, key paired confidence intervals (including the new random-masking control), a reviewer-to-response mapping, and reference tables from the manuscript.
+This file provides clear definitions of our configurations, key paired confidence intervals (including the new random-masking control), and a reviewer-to-response mapping for ICASSP 2027 Paper #15571.
 
 ---
 
 ## 1. Configuration Naming Reference
 
-To avoid internal shorthand in the response and tables, configurations are referred to by their full names:
-* **`OC`**: Base one-class detector (`MSOC / OC`) with MixStyle off and RSC off.
-* **`OC + MixStyle`**: One-class detector with modality-authenticity-matched MixStyle enabled and RSC off.
-* **`OC + RSC`**: One-class detector with MixStyle off and OC-guided clip-spatial RSC enabled.
-* **`OC + MixStyle + RSC`**: Full proposed training-time combination with both modules enabled.
-* **`Random-Mask Control`**: Training-time control matching `OC + MixStyle + RSC` in MixStyle, clip/spatial mask ratios, layer placement, cross-frame sharing, and update procedure, replacing gradient-guided spatial selection with random spatial selection.
+All configurations are referred to by their full names:
+- **`OC`**: Base one-class detector (`MSOC / OC`) with MixStyle off and RSC off.
+- **`OC + MixStyle`**: One-class detector with modality-authenticity-matched MixStyle enabled and RSC off.
+- **`OC + RSC`**: One-class detector with MixStyle off and OC-guided clip-spatial RSC enabled.
+- **`OC + MixStyle + RSC`**: Full proposed training-time combination with both modules enabled.
+- **`Random-Mask Control`**: Training-time control matching `OC + MixStyle + RSC` in MixStyle, clip/spatial mask ratios, layer placement, cross-frame sharing, and update procedure, replacing gradient-guided spatial selection with random spatial selection.
 
 ---
 
@@ -39,4 +39,7 @@ To avoid internal shorthand in the response and tables, configurations are refer
 
 | Reviewer / Item | Core Concern | Key Response & Planned Revision |
 | :--- | :--- | :--- |
-| **2147 (C2)**, **1263 (W4)** | Novelty &
+| **Reviewer 2147 (Comment 2)**, **Reviewer 1263 (Weakness 4)** | Novelty & adaptation vs. existing MixStyle / RSC; ablation coverage | Global fake labels do not always match per-modality authenticity (`B` vs. `C`). MixStyle matches donors by modality authenticity with clip-consistent transformations; RSC uses visual OC heads/labels and shared masks for spatial selection. Added `Random-Mask Control`; explicitly scope remaining unablated design factors. |
+| **Reviewer 2147 (Comments 3–4)**, **Reviewer 1263 (Weakness 1)**, **Reviewer 5BBC (Weakness 1)** | Held-out OOD protocol, `AC` difficulty, multi-seed stability, development feedback, excluded E/F | Held-out `C faceswap` and `D faceswap-wav2lip` make cross-recipe OOD (`AC` in particular) challenging; 5-seed runs reduce single-run randomness. Visual features show stronger spatial-cue sensitivity while audio is comparatively strong, motivating visual-only RSC. FAC feedback guided focusing on OC and selecting `OC + MixStyle + RSC`, while checkpoints use source-validation fusion AUROC. Conditions E/F were excluded because the official MSOC reproduction code did not yield results similar to those reported, so we omitted them from our protocol for rigor. Scope generalization claims to evaluated protocol. |
+| **Reviewer 2147 (Comment 5)**, **Reviewer 1263 (Weaknesses 3–4)**, **Reviewer 5BBC (Weaknesses 2–3)** | General regularization vs. spatial selection; paired CIs; conclusion phrasing | Added `Random-Mask Control` (`+1.274 pp` macro fusion AUROC, 95% CI `[-0.008, 2.556]`, 4/5 positive). Reported paired 95% $t$-intervals across metrics and interaction (`+0.451 pp`, `[-0.689, 1.591]`). Replace `"complementary gains"` with metric-specific wording. |
+| **Reviewer 1263 (Weakness 2)** | Fairness of baseline comparisons | Core ablations (`OC` variants) share encoders, OC objectives, and continuous fusion. `CE`, `MRDF`, and `MSCT` entries are common-framework adaptations rather than native full-system reproductions. |
