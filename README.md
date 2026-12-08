@@ -3,17 +3,18 @@
 **Title:** FEATURE-STATISTICS AUGMENTATION AND SPATIAL SELF-CHALLENGING FOR ONE-CLASS AUDIO-VISUAL DEEPFAKE DETECTION  
 **Authors:** Qiwu Wen, Jahangir Alam (Luqia Technologies)
 
-This file provides clear definitions of our configurations, key paired confidence intervals (including the new random-masking control), and a reviewer-to-response mapping for ICASSP 2027 Paper #15571.
+This file provides configuration definitions, cross-task adaptation context, paired confidence intervals (including the random-masking control), and a reviewer-to-response mapping for ICASSP 2027 Paper #15571.
 
 ---
 
-## 1. Configuration Naming Reference
+## 1. Configuration Naming Reference & Adaptation Context
 
-All configurations are referred to by their full names:
-- **`OC`**: Base one-class detector (`MSOC / OC`) with MixStyle off and RSC off.
-- **`OC + MixStyle`**: One-class detector with modality-authenticity-matched MixStyle enabled and RSC off.
-- **`OC + RSC`**: One-class detector with MixStyle off and OC-guided clip-spatial RSC enabled.
-- **`OC + MixStyle + RSC`**: Full proposed training-time combination with both modules enabled.
+Both MixStyle and spatial RSC originate from visual domain generalization / cross-domain image recognition and are adapted here to one-class audio-visual deepfake detection without adding inference-time overhead:
+
+- **`OC`**: Base one-class detector (`MSOC / OC`) with MixStyle off and RSC off (FAC macro fusion AUROC: `75.947%`).
+- **`OC + MixStyle`**: One-class detector with modality-authenticity-matched MixStyle enabled (`A/C` vs. `B/D` for audio, `A/B` vs. `C/D` for video) and clip-consistent transformations; RSC off (`77.405%`, `+1.458 pp` vs. `OC`).
+- **`OC + RSC`**: One-class detector with MixStyle off and spatial RSC adapted to label-signed visual OC score gradients with shared frame/channel masks (`76.362%`, `+0.415 pp` vs. `OC`).
+- **`OC + MixStyle + RSC`**: Full proposed training-time combination with both modules enabled (`78.271%`, `+2.324 pp` vs. `OC` with no added inference computation).
 - **`Random-Mask Control`**: Training-time control matching `OC + MixStyle + RSC` in MixStyle, clip/spatial mask ratios, layer placement, cross-frame sharing, and update procedure, replacing gradient-guided spatial selection with random spatial selection.
 
 ---
@@ -39,7 +40,7 @@ All configurations are referred to by their full names:
 
 | Reviewer / Item | Core Concern | Key Response & Planned Revision |
 | :--- | :--- | :--- |
-| **Reviewer 2147 (Comment 2)**, **Reviewer 1263 (Weakness 4)** | Novelty & adaptation vs. existing MixStyle / RSC; ablation coverage | Global fake labels do not always match per-modality authenticity (`B` vs. `C`). MixStyle matches donors by modality authenticity with clip-consistent transformations; RSC uses visual OC heads/labels and shared masks for spatial selection. Added `Random-Mask Control`; explicitly scope remaining unablated design factors. |
-| **Reviewer 2147 (Comments 3–4)**, **Reviewer 1263 (Weakness 1)**, **Reviewer 5BBC (Weakness 1)** | Held-out OOD protocol, `AC` difficulty, multi-seed stability, development feedback, excluded E/F | Held-out `C faceswap` and `D faceswap-wav2lip` make cross-recipe OOD (`AC` in particular) challenging; 5-seed runs reduce single-run randomness. Visual features show stronger spatial-cue sensitivity while audio is comparatively strong, motivating visual-only RSC. FAC feedback guided focusing on OC and selecting `OC + MixStyle + RSC`, while checkpoints use source-validation fusion AUROC. Conditions E/F were excluded because the official MSOC reproduction code did not yield results similar to those reported, so we omitted them from our protocol for rigor. Scope generalization claims to evaluated protocol. |
-| **Reviewer 2147 (Comment 5)**, **Reviewer 1263 (Weaknesses 3–4)**, **Reviewer 5BBC (Weaknesses 2–3)** | General regularization vs. spatial selection; paired CIs; conclusion phrasing | Added `Random-Mask Control` (`+1.274 pp` macro fusion AUROC, 95% CI `[-0.008, 2.556]`, 4/5 positive). Reported paired 95% $t$-intervals across metrics and interaction (`+0.451 pp`, `[-0.689, 1.591]`). Replace `"complementary gains"` with metric-specific wording. |
-| **Reviewer 1263 (Weakness 2)** | Fairness of baseline comparisons | Core ablations (`OC` variants) share encoders, OC objectives, and continuous fusion. `CE`, `MRDF`, and `MSCT` entries are common-framework adaptations rather than native full-system reproductions. |
+| **Reviewer 2147 (Comment 2)**, **Reviewer 1263 (Weakness 4)** | Cross-task adaptation vs. existing MixStyle / RSC; ablation coverage | Adapted from visual domain generalization to one-class AV deepfake detection: MixStyle uses modality-authenticity donor grouping (`A/C` vs. `B/D` audio; `A/B` vs. `C/D` video) with clip-consistent transformations; RSC uses gradients of label-signed visual OC scores with shared frame/channel masks (`+2.324 pp` macro fusion AUROC over `OC` with no added inference compute). The random-mask comparison isolates spatial selection at reported settings rather than all design factors. |
+| **Reviewer 2147 (Comments 3–4)**, **Reviewer 1263 (Weakness 1)**, **Reviewer 5BBC (Weakness 1)** | Held-out OOD protocol, `AC` difficulty, multi-seed stability, development feedback, excluded E/F | Held-out `C faceswap` and `D faceswap-wav2lip` make cross-recipe OOD challenging, especially video-only `AC` (`57.285%` AUROC vs. `99.256%` on `AD`). FAC feedback guided focusing ablations on OC and selecting `OC + MixStyle + RSC`, while checkpoints use source-validation fusion AUROC. Conditions E/F were excluded because the official MSOC reproduction code did not yield results similar to those reported. Scope generalization claims to evaluated FAC protocol. |
+| **Reviewer 2147 (Comment 5)**, **Reviewer 1263 (Weaknesses 3–4)**, **Reviewer 5BBC (Weaknesses 2–3)** | General regularization vs. spatial selection; paired CIs; conclusion phrasing | Added `Random-Mask Control` (`+1.274 pp` macro fusion AUROC, 95% CI `[-0.008, 2.556]`, 4/5 positive). Reported paired 95% $t$-intervals across metrics and interaction (`+0.451 pp`, `[-0.689, 1.591]`). Avoid claiming a consistently positive interaction; state highest mean macro fusion AUROC among tested OC configurations. |
+| **Reviewer 1263 (Weakness 2)** | Fairness of baseline comparisons | Core ablations (`OC` variants) use the same encoder architecture, OC objectives, and continuous fusion rule. `CE` serves as a head control, and `MRDF`/`MSCT` are common-framework adaptations rather than native full-system rankings. |
